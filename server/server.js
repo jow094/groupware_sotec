@@ -4,9 +4,7 @@ import dotenv from "dotenv";
 import mysql from "mysql2/promise";
 import http from "http";
 import { Server } from "socket.io";
-import logUserVisitRouter from "./routes/logRouter.js";
-import {getSoccerFixtureListRouter,getLiveSoccerFixtureListRouter}  from "./routes/sportsRouter.js";
-import { getMessagesRouter, sendMessagesRouter } from "./routes/chatRouter.js";
+import chatRouter from "./routes/chatRouter.js";
 
 dotenv.config();
 
@@ -66,11 +64,8 @@ app.use((req, res, next) => {
 });
 
 // 라우트
-app.use("/api", logUserVisitRouter(db));
-app.use("/api", getMessagesRouter(db));
-app.use("/api", sendMessagesRouter(db,io));
-app.use("/api", getSoccerFixtureListRouter());
-app.use("/api", getLiveSoccerFixtureListRouter());
+
+app.use("/api/chat", chatRouter({ db, io }));       
 
 // 서버 실행
 const PORT = process.env.PORT || 5000;

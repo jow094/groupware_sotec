@@ -22,7 +22,7 @@
     width:20px;
     height:100%;
 }
-.messages{
+.chats{
     width:100%;
     flex:1;
     max-height: calc(100% - 100px);
@@ -34,6 +34,7 @@
     border-radius: 5px;
     box-shadow: var(--box-shadow-inset);
     padding:10px;
+    position: relative;
 }
 .input{
     width:100%;
@@ -60,13 +61,13 @@
     background-color: var(--sub-signature);
     box-shadow: var(--box-shadow)
 }
-.messageBox {
+.chatBox {
   display: flex;
   flex-direction: column;
   gap:5px;
 }
 
-.message {
+.chat {
   display: inline-block;
   max-width: 100%;
   padding: 5px;

@@ -1,31 +1,34 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import styles from "./Chat.module.css";
+import styles from "./Chatting.module.css";
 import clsx from "clsx";
 import { Socket } from "socket.io-client";
-import { sendMessages } from "../../../../../services/chatServices";
-import { Message } from "../../../../../types/Message";
+import { insertChat } from "../../../../../services/chatServices";
 import { parseDateToKoreanArray } from "../../../../../utils/dateTime";
 import {
   CaretRightIcon,
   CaretLeftIcon,
   PaperPlaneRightIcon,
 } from "@phosphor-icons/react";
+import { Chat } from "../../../../../types/Chat";
+import { useConnectionStore, useTapStore } from "@/store/store";
+import LoadingSpinner from "../../Util/LoadingSpinner";
 
-interface ChatProps {
+interface ChattingProps {
   socket: Socket | null;
 }
 
-export default function Chat({ socket }: ChatProps) {
+export default function Chatting({ socket }: ChattingProps) {
   const [isChatBodyExtended, setIsChatBodyExtended] = useState<boolean>(true);
   const [isExtendedCompletely, setIsExtendedCompletely] =
     useState<boolean>(true);
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [chats, setChats] = useState<Chat[]>([]);
   const [inputValue, setInputValue] = useState<string>("");
-  const messagesEndRef = useRef<HTMLDivElement | null>(null);
-  const messagesContainerRef = useRef<HTMLDivElement | null>(null);
+  const chatsEndRef = useRef<HTMLDivElement | null>(null);
+  const chatsContainerRef = useRef<HTMLDivElement | null>(null);
   const [autoScroll, setAutoScroll] = useState(true);
+  const isConnected = useConnectionStore((state) => state.isConnected);
 
   const toggleChatVisible = () => {
     setIsChatBodyExtended((prev) => {
@@ -43,15 +46,33 @@ export default function Chat({ socket }: ChatProps) {
     });
   };
 
-  const executeSendMessage = () => {
+  const socketIdToGuestNumber = (socketId: string) => {
+    let hash = 0;
+
+    for (let i = 0; i < socketId.length; i++) {
+      hash = (hash * 31 + socketId.charCodeAt(i)) >>> 0;
+    }
+
+    return ((hash % 90000000) + 10000000).toString();
+  };
+
+  const executeSendChat = () => {
+    if (!socket || !socket.id) {
+      return;
+    }
     if (inputValue.trim()) {
-      sendMessages(2, "GUEST", "GUEST", inputValue);
+      insertChat(
+        2,
+        "GUEST_" + socketIdToGuestNumber(socket.id),
+        "GUEST_" + socketIdToGuestNumber(socket.id),
+        inputValue,
+      );
     }
     setInputValue("");
   };
 
-  const addMessage = (newMsg: Message) => {
-    setMessages((prev) => {
+  const addChat = (newMsg: Chat) => {
+    setChats((prev) => {
       const updated = [...prev, { ...newMsg, showTime: false }];
 
       const len = updated.length;
@@ -86,7 +107,7 @@ export default function Chat({ socket }: ChatProps) {
   };
 
   useEffect(() => {
-    const container = messagesContainerRef.current;
+    const container = chatsContainerRef.current;
     if (!container) return;
 
     const handleScroll = () => {
@@ -100,16 +121,16 @@ export default function Chat({ socket }: ChatProps) {
   }, []);
 
   useEffect(() => {
-    if (autoScroll && messagesEndRef.current) {
-      messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
+    if (autoScroll && chatsEndRef.current) {
+      chatsEndRef.current.scrollIntoView({ behavior: "smooth" });
     }
-  }, [messages, autoScroll]);
+  }, [chats, autoScroll]);
 
   useEffect(() => {
     if (!socket) return;
 
-    const handleChat = (msg: Message) => {
-      addMessage(msg);
+    const handleChat = (msg: Chat) => {
+      addChat(msg);
     };
 
     socket.on("chat", handleChat);
@@ -118,31 +139,36 @@ export default function Chat({ socket }: ChatProps) {
     return () => {
       socket.off("chat", handleChat);
     };
-  }, [socket, messages]);
+  }, [socket]);
 
   return (
     <div className={styles.container}>
       <div className={clsx(styles.body, !isChatBodyExtended && "row-shrunk")}>
         <div
-          ref={messagesContainerRef}
-          className={clsx(styles.messages, !isExtendedCompletely && "none")}
+          ref={chatsContainerRef}
+          className={clsx(styles.chats, !isExtendedCompletely && "none")}
         >
-          {messages.map((msg) => {
-            return (
-              <div key={msg.chatKey} className={styles.messageBox}>
-                <div className={styles.message}>
-                  <span className={styles.sender}>{msg.userId} :</span>&nbsp;
-                  {msg.chatContent}
-                </div>
-                {msg.showTime && (
-                  <div className={styles.time}>
-                    {parseDateToKoreanArray(msg.dateTime, [3, 4])}
+          {isConnected ? (
+            chats.map((chat) => {
+              return (
+                <div key={chat.chatKey} className={styles.chatBox}>
+                  <div className={styles.chat}>
+                    <span className={styles.sender}>{chat.userId} :</span>
+                    &nbsp;
+                    {chat.chatContent}
                   </div>
-                )}
-              </div>
-            );
-          })}
-          <div ref={messagesEndRef} />
+                  {chat.showTime && (
+                    <div className={styles.time}>
+                      {parseDateToKoreanArray(chat.dateTime, [3, 4])}
+                    </div>
+                  )}
+                </div>
+              );
+            })
+          ) : (
+            <LoadingSpinner width={60} />
+          )}
+          <div ref={chatsEndRef} />
         </div>
         <div className={clsx(styles.input, !isExtendedCompletely && "none")}>
           <textarea
@@ -151,13 +177,15 @@ export default function Chat({ socket }: ChatProps) {
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
-                executeSendMessage();
+                executeSendChat();
               }
             }}
+            disabled={isConnected ? false : true}
+            placeholder={isConnected ? undefined : "서버에 연결 중입니다."}
           />
           <div
             className={clsx(styles.sendButton, "button")}
-            onClick={executeSendMessage}
+            onClick={executeSendChat}
           >
             <PaperPlaneRightIcon size={20} weight="bold" color="white" />
           </div>

@@ -1,40 +1,43 @@
 import express from "express";
-import { getMessagesController, sendMessagesController } from "../controllers/chatController.js";
+import { selectChatService, insertChatService } from "../services/chatService.js";
 
-const router = express.Router();
+export default function chatRouter({ db, io }) {
+  const router = express.Router();
+  console.log("chatRouter run")
 
-export function getMessagesRouter(db) {
-  router.get("/chat", async (req, res) => {
+  // 핸들러 분리
+  const selectChatRouter = async (req, res) => {
     try {
-      const messages = await getMessagesController(db);
-      res.json(messages);
+      const chat = await selectChatService(db);
+      res.json(chat);
     } catch (err) {
       console.error(err);
       res.status(500).json({ success: false, error: "DB error" });
     }
-  });
+  };
 
-  return router;
-}
+  const insertChatRouter = async (req, res) => {
+    try {
+      const { userKey, userId, userNick, chatContent } = req.body;
+      const userIp = req.ip;
 
-export function sendMessagesRouter(db, io) {
-  router.post("/chat", async (req, res) => {
-    const userKey = req.body.userKey;
-    const userId = req.body.userId;
-    const userNick = req.body.userNick;
-    const chatContent = req.body.chatContent;
-    const userIp = req.ip;
+      if (!userKey) return res.status(400).json({ success: false, error: "No userKey" });
 
-    if (!userKey) return res.status(400).json({ success: false, error: "No userKey" });
+      const chatKey = await insertChatService(db, userKey, userIp, chatContent);
 
-    const chatKey = await sendMessagesController(db, userKey, userIp, chatContent);
+      const newMessage = { chatKey, userKey, userId, userNick, chatContent, userIp, dateTime: new Date() };
+      io.emit("chat", newMessage);
 
-    const newMessage = { chatKey, userKey, userId, userNick, chatContent, userIp: userIp, dateTime: new Date() };
+      res.json({ success: true });
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ success: false, error: "Server error" });
+    }
+  };
 
-    io.emit("chat", newMessage);
-
-    res.json({ success: true });
-  });
+    // 라우팅 매핑
+  router.get("/", selectChatRouter);
+  router.post("/", insertChatRouter);
 
   return router;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useTapStore } from "@/store/store";
+import { useTapStore } from "@/Store/store";
 import styles from "./Body.module.css";
 import Chat from "./Chatting/Chatting";
 import { Socket } from "socket.io-client";

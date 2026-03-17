@@ -1,7 +1,7 @@
 "use client";
 
 import styles from "./NavBar.module.css";
-import { useTapStore } from "@/store/store";
+import { useTapStore } from "@/Store/store";
 import clsx from "clsx";
 import { Socket } from "socket.io-client";
 interface NavBarProps {

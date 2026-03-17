@@ -12,7 +12,7 @@ import {
   PaperPlaneRightIcon,
 } from "@phosphor-icons/react";
 import { Chat } from "../../../../../types/Chat";
-import { useConnectionStore, useTapStore } from "@/store/store";
+import { useConnectionStore, useTapStore } from "@/Store/store";
 import LoadingSpinner from "../../Util/LoadingSpinner";
 
 interface ChattingProps {

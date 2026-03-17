@@ -1,16 +1,22 @@
 "use client";
 
-import styles from "./page.module.css";
-import Body from "./Components/Body/Body";
-import NavBar from "./Components/NavBar/NavBar";
-import Footer from "./Components/Footer/Footer";
 import { io, Socket } from "socket.io-client";
 import { useEffect, useState } from "react";
-import { useConnectionStore } from "@/store/store";
+import { useConnectionStore } from "@/Store/store";
+import mockData from "../Data/mockData";
+import Sidebar from "./Components/Sidebar";
+import Header from "./Components/Header";
+import { StatCards } from "./Components/StatCards";
+import NoticeBoard from "./Components/NoticeBoard";
+import ApprovalBox from "./Components/ApprovalBox";
+import { Schedule } from "./Components/Schedule";
+import { Messages } from "./Components/Messages";
 
 export default function Home() {
   const [socket, setSocket] = useState<Socket | null>(null);
-  const setIsConnected = useConnectionStore((state) => state.setIsConnected);
+  const { setIsConnected } = useConnectionStore();
+  const [activeNav, setActiveNav] = useState(0);
+  const { notices, initialApprovals, messages, schedule, stats } = mockData;
 
   useEffect(() => {
     const s = io(process.env.NEXT_PUBLIC_SOCKET_URL!, {
@@ -38,16 +44,28 @@ export default function Home() {
   }, [setIsConnected]);
 
   return (
-    <div className={styles.page}>
-      <div className={styles.navBar}>
-        <NavBar socket={socket} />
-      </div>
-      <div className={styles.body}>
-        <Body socket={socket} />
-      </div>
-      <div className={styles.footer}>
-        <Footer />
-      </div>
+    <div className="app-layout">
+      <Sidebar active={activeNav} onSelect={setActiveNav} />
+
+      <main className="app-main">
+        <Header
+          name="햄이다 ㅎ2ㅎ2"
+          scheduleCount={schedule.length}
+          notifCount={5}
+        />
+
+        <StatCards stats={stats} />
+
+        <div className="grid-2col" style={{ marginBottom: 16 }}>
+          <NoticeBoard notices={notices} />
+          <ApprovalBox initialData={initialApprovals} />
+        </div>
+
+        <div className="grid-2col">
+          <Schedule schedule={schedule} />
+          <Messages messages={messages} />
+        </div>
+      </main>
     </div>
   );
 }

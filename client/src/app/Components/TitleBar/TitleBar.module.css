@@ -1,0 +1,46 @@
+.titleBar {
+  height: 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #202225;
+  color: white;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.titleDragArea {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding-left: 12px;
+  -webkit-app-region: drag;
+}
+
+.titleButtons {
+  display: flex;
+  height: 100%;
+  -webkit-app-region: no-drag;
+}
+
+.titleButtons button {
+  width: 46px;
+  height: 40px;
+  border: none;
+  background: transparent;
+  color: #b9bbbe;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.titleButtons button:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: white;
+}
+
+.titleButtons button:last-child:hover {
+  background: #ed4245;
+  color: white;
+}

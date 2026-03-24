@@ -1,10 +1,14 @@
 {
-  "dependencies": {
-    "concurrently": "^9.2.1"
-  },
+  "name": "groupware",
+  "private": true,
   "scripts": {
-    "start": "concurrently \"npm run server\" \"npm run client\"",
-    "server": "cd server && npm run dev",
-    "client": "cd client && npm run dev"
+    "start": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
+    "desktop": "concurrently \"npm run dev:server\" \"npm run dev:client\" \"npm run dev:desktop\"",
+    "dev:server": "cd server && npm run dev",
+    "dev:client": "cd client && npm run dev",
+    "dev:desktop": "cd desktop && npm run dev"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
   }
 }

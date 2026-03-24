@@ -1,14 +1,18 @@
 {
-  "name": "ontheball",
+  "name": "client",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "next build --turbopack",
+    "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint ."
   },
   "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@mui/icons-material": "^7.3.9",
+    "@mui/material": "^7.3.9",
     "@phosphor-icons/react": "^2.1.10",
     "axios": "^1.13.2",
     "classnames": "^2.5.1",
@@ -27,6 +31,5 @@
     "eslint": "^9",
     "eslint-config-next": "15.5.6",
     "typescript": "^5"
-  },
-  "proxy": "http://localhost:5000"
+  }
 }
